@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ja" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>オーストラリア就労サポートナビ | 違法待遇ゼロへ</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            main: '#1E3A5F', // メインカラー
+                            button: '#2563EB', // ボタン色
+                            bgLight: '#FFFFFF', // 背景
+                            bgSubLight: '#F9FAFB', // 薄い背景
+                            textLight: '#111827', // テキスト
+                            
+                            // Dark mode adjustments
+                            darkBg: '#111827',
+                            darkSubBg: '#1F2937',
+                            darkText: '#F9FAFB',
+                            darkMain: '#3B82F6',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base styles and transition for dark mode */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Scroll Animation Classes */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-up.appear {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4B5563;
+        }
+
+        /* Map Placeholder Style */
+        .map-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        .map-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+    </style>
+</head>
+<body class="bg-brand-bgLight text-brand-textLight dark:bg-brand-darkBg dark:text-brand-darkText antialiased selection:bg-brand-button selection:text-white">
+
+    <header class="fixed top-0 left-0 w-full z-50 bg-white/80 dark:bg-brand-darkBg/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-shield-halved text-brand-main dark:text-brand-darkMain text-2xl"></i>
+                    <span class="font-bold text-lg md:text-xl text-brand-main dark:text-brand-darkMain tracking-tight">AU WorkProtect</span>
+                </div>
+                
+                <!-- Desktop Nav & Dark Mode Toggle -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#wage-tax" class="text-sm font-medium hover:text-brand-button dark:hover:text-brand-darkMain transition-colors">賃金・タックス確認</a>
+                    <a href="#transparency" class="text-sm font-medium hover:text-brand-button dark:hover:text-brand-darkMain transition-colors">労働透明性</a>
+                    <a href="#board" class="text-sm font-medium hover:text-brand-button dark:hover:text-brand-darkMain transition-colors">掲示板</a>
+                    <a href="#column" class="text-sm font-medium hover:text-brand-button dark:hover:text-brand-darkMain transition-colors">コラム</a>
+                    
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none">
+                        <i id="theme-icon" class="fa-solid fa-moon text-gray-600 dark:text-gray-300"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center gap-4">
+                    <button id="theme-toggle-mobile" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none">
+                        <i id="theme-icon-mobile" class="fa-solid fa-moon text-gray-600 dark:text-gray-300"></i>
+                    </button>
+                    <button class="text-gray-600 dark:text-gray-300 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-16">
+        <!-- 画面の約60%を占める設定(h-[60vh])。下部にあるコンテンツが初見で目に入るように調整。 -->
+        <section class="relative h-[60vh] min-h-[400px] flex items-center justify-center overflow-hidden">
+            <!-- 背景画像 (クリーン、法・守るイメージ) -->
+            <div class="absolute inset-0 w-full h-full">
+                <img src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" 
+                     alt="Law and Justice Clean Background" 
+                     class="w-full h-full object-cover object-center" />
+                <div class="absolute inset-0 bg-brand-main/70 dark:bg-brand-darkBg/80 mix-blend-multiply"></div>
+                <!-- グラデーションで下のセクションと馴染ませる -->
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-bgLight dark:from-brand-darkBg to-transparent h-full"></div>
+            </div>
+
+            <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center mt-[-5vh]">
+                <span class="inline-block py-1 px-3 rounded-full bg-white/20 text-white text-xs font-semibold tracking-wider mb-4 border border-white/30 backdrop-blur-sm">
+                    オーストラリア在住・渡航予定者向け
+                </span>
+                <h1 class="text-3xl md:text-5xl font-bold text-white mb-6 leading-tight">
+                    豪州で頑張る日本人を応援したい。<br class="hidden md:block"/>
+                    <span class="text-blue-300">違法待遇ゼロ</span>を目指すウェブサイト
+                </h1>
+                <p class="text-sm md:text-base text-gray-100 mb-8 max-w-3xl mx-auto leading-relaxed drop-shadow-md text-left md:text-center">
+                    悲しいことに、豪州の日本人経営者の中には、法令順守意識が低い人、組織が数多くあります。たとえ名の知れた組織でも違法がまかり通っています。彼らは同じ日本人をカモにして利益を得ているのです。正しい情報をもってあなたを守りたい。あなたは夢と希望をもってこの国に来たはず。このページがあなたの豪州ライフのお守りになることを祈っています。
+                </p>
+                <a href="#wage-tax" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-white bg-brand-button hover:bg-blue-700 rounded-full shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                    まずは基本を確認する
+                    <i class="fa-solid fa-arrow-down ml-2"></i>
+                </a>
+            </div>
+        </section>
+
+        <section id="wage-tax" class="py-16 bg-brand-bgLight dark:bg-brand-darkBg transition-colors">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12 fade-in-up">
+                    <h2 class="text-2xl md:text-3xl font-bold text-brand-main dark:text-brand-darkMain mb-4">正規賃金・タックスレート確認</h2>
+                    <p class="text-gray-600 dark:text-gray-400">オーストラリアで働く上で最も重要な、お金と法律の基本知識です。</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- 正規賃金カード -->
+                    <div class="bg-brand-bgSubLight dark:bg-brand-darkSubBg rounded-2xl p-8 shadow-soft border border-gray-100 dark:border-gray-800 fade-in-up">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/50 rounded-xl flex items-center justify-center mb-6 text-brand-button dark:text-blue-400 text-xl">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4">正規賃金の基本情報・考え方</h3>
+                        <div class="prose dark:prose-invert text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-6">
+                            <p>
+                                正規賃金はFair Work Ombudsman のpay guide から確認可能。<br>
+                                それなりのレストラン勤務なら <span class="font-semibold text-brand-button dark:text-brand-darkMain">Restaurant Award</span> を使用。小さいところは <span class="font-semibold text-brand-button dark:text-brand-darkMain">Hospitality Award</span> を使用している場合有り。業種によって変わります。これは雇用主に確認する必要有り。
+                            </p>
+                            <!-- 余白（後で詳細追加可能） -->
+                            <div class="mt-4 p-4 border border-dashed border-gray-300 dark:border-gray-600 rounded-lg bg-white/50 dark:bg-gray-800/50 min-h-[100px] flex items-center justify-center text-gray-400 dark:text-gray-500 text-xs">
+                                ＋ ここに詳細な時給表や雇用形態別の解説を追加予定
+                            </div>
+                        </div>
+                        <a href="https://www.fairwork.gov.au/pay-and-wages/pay-guides" target="_blank" class="text-brand-button dark:text-brand-darkMain font-medium hover:underline flex items-center gap-1 text-sm">
+                            Pay guides - Fair Work Ombudsman <i class="fa-solid fa-external-link-alt text-xs"></i>
+                        </a>
+                    </div>
+
+                    <!-- タックス・スーパーカード -->
+                    <div class="bg-brand-bgSubLight dark:bg-brand-darkSubBg rounded-2xl p-8 shadow-soft border border-gray-100 dark:border-gray-800 fade-in-up" style="transition-delay: 0.1s;">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900/50 rounded-xl flex items-center justify-center mb-6 text-green-600 dark:text-green-400 text-xl">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4">タックスとスーパーアニュエーション</h3>
+                        <div class="prose dark:prose-invert text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-6">
+                            <p>
+                                税金（Tax）と年金（Superannuation）の計算は複雑ですが、必ず確認しましょう。タックス計算のウェブサイトを利用すれば、どのくらいの手取りになるか簡単に計算出来るよ。
+                            </p>
+                            <!-- 余白（後で詳細追加可能） -->
+                            <div class="mt-4 p-4 border border-dashed border-gray-300 dark:border-gray-600 rounded-lg bg-white/50 dark:bg-gray-800/50 min-h-[100px] flex items-center justify-center text-gray-400 dark:text-gray-500 text-xs">
+                                ＋ ここに居住者・非居住者の税率の違いや、スーパーの請求方法の詳細を追加予定
+                            </div>
+                        </div>
+                        <a href="https://paycalculator.com.au/" target="_blank" class="text-brand-button dark:text-brand-darkMain font-medium hover:underline flex items-center gap-1 text-sm">
+                            Pay Calculator を開く <i class="fa-solid fa-external-link-alt text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="transparency" class="py-16 bg-white dark:bg-gray-900 transition-colors border-t border-gray-100 dark:border-gray-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10 fade-in-up">
+                    <span class="text-brand-button dark:text-blue-400 font-semibold tracking-wider text-sm uppercase">Platform</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-brand-main dark:text-brand-darkMain mt-2 mb-4">労働透明性プラットフォーム</h2>
+                    <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                        日系レストランの法令順守状況を可視化。名前で検索するか、マップ上のピンからお店の評価を確認できます。
+                    </p>
+                </div>
+
+                <!-- 検索＆マップエリア -->
+                <div class="bg-brand-bgSubLight dark:bg-brand-darkSubBg rounded-2xl p-4 md:p-6 shadow-soft fade-in-up mb-12">
+                    <div class="flex flex-col md:flex-row gap-4 mb-6">
+                        <div class="relative flex-grow">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-search text-gray-400"></i>
+                            </div>
+                            <input type="text" class="block w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-xl leading-5 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-button focus:border-brand-button transition duration-150 ease-in-out sm:text-sm" placeholder="レストラン名を検索...">
+                        </div>
+                        <button class="px-6 py-3 bg-brand-button hover:bg-blue-700 text-white font-medium rounded-xl transition-colors shadow-md">
+                            検索
+                        </button>
+                    </div>
+
+                    <!-- Map Placeholder (Google Maps iframe) -->
+                    <div class="map-container bg-gray-200 dark:bg-gray-700">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d26500.25265437812!2d151.2092955!3d-33.8688197!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sja!2sau!4v1699999999999!5m2!1sja!2sau" 
+                            allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                        <!-- モックアップ用のピンを表現したい場合は別途オーバーレイを追加しますが、iframe内には描画不可なので割愛 -->
+                    </div>
+                </div>
+
+                <!-- 詳細表示エリア（検索・クリック後のモックアップ） -->
+                <div class="bg-white dark:bg-brand-darkBg rounded-2xl shadow-soft border border-gray-200 dark:border-gray-700 overflow-hidden fade-in-up">
+                    <!-- ヘッダー -->
+                    <div class="bg-brand-main dark:bg-gray-800 px-6 py-4 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">SUSHI SAKURA Sydney (サンプル)</h3>
+                            <p class="text-blue-200 dark:text-gray-400 text-sm mt-1"><i class="fa-solid fa-location-dot mr-1"></i> George St, Sydney NSW</p>
+                        </div>
+                        <div class="bg-white/20 text-white px-3 py-1 rounded-full text-sm font-semibold backdrop-blur-sm border border-white/30">
+                            総合スコア: 4.2 / 5.0
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2">
+                        <!-- レーダーチャートエリア -->
+                        <div class="p-6 border-b lg:border-b-0 lg:border-r border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-800/50">
+                            <h4 class="text-center font-semibold mb-4 text-gray-700 dark:text-gray-300">法令順守・透明性チャート</h4>
+                            <div class="w-full max-w-[350px] aspect-square relative">
+                                <canvas id="transparencyChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- レビュー＆書き込みエリア -->
+                        <div class="p-6 flex flex-col h-[500px]">
+                            <h4 class="font-semibold mb-4 border-b border-gray-200 dark:border-gray-700 pb-2 text-gray-700 dark:text-gray-300">最新の書き込み・レビュー</h4>
+                            
+                            <!-- 口コミ一覧（スクロール） -->
+                            <div class="flex-grow overflow-y-auto pr-2 space-y-4 mb-4">
+                                <!-- Comment 1 -->
+                                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 flex items-center justify-center font-bold text-xs">WH</div>
+                                            <div>
+                                                <span class="text-sm font-semibold block text-gray-800 dark:text-gray-200">ワーホリメーカー</span>
+                                                <span class="text-xs text-gray-500 dark:text-gray-400">2023/10/01</span>
+                                            </div>
+                                        </div>
+                                        <div class="text-green-500 text-xs font-bold border border-green-500 px-2 py-1 rounded">ペイパースリップ有</div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">土日祝日のペナルティレートもしっかり支払われています。スーパーアニュエーションも毎月振り込まれており、安心して働ける環境です。</p>
+                                </div>
+                                
+                                <!-- Comment 2 -->
+                                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center justify-center font-bold text-xs">ST</div>
+                                            <div>
+                                                <span class="text-sm font-semibold block text-gray-800 dark:text-gray-200">学生ビザ</span>
+                                                <span class="text-xs text-gray-500 dark:text-gray-400">2023/09/15</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">病気で休んだ際も、有給(Sick leave)が適応されました。現金手渡しなどは一切ありません。</p>
+                                </div>
+                            </div>
+
+                            <!-- 書き込みフォーム -->
+                            <div class="mt-auto">
+                                <form action="#" class="space-y-3">
+                                    <textarea rows="2" class="block w-full p-3 text-sm border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-brand-button focus:border-brand-button resize-none" placeholder="このお店の労働環境について書き込む..."></textarea>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-xs text-red-500">*誹謗中傷、虚偽情報は禁止です。</span>
+                                        <button type="button" class="px-4 py-2 bg-brand-main dark:bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-opacity-90 transition-colors">
+                                            投稿する
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="board" class="py-16 bg-brand-bgSubLight dark:bg-brand-darkSubBg transition-colors border-t border-gray-200 dark:border-gray-800">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10 fade-in-up">
+                    <h2 class="text-2xl md:text-3xl font-bold text-brand-main dark:text-brand-darkMain mb-4">情報共有掲示板</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">日系レストランの労働環境に関する情報交換の場です。</p>
+                </div>
+
+                <!-- 注意書きアラート -->
+                <div class="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 mb-8 rounded-r-lg fade-in-up">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fa-solid fa-triangle-exclamation text-red-500"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-red-800 dark:text-red-300">利用上の注意 (必ずお読みください)</h3>
+                            <div class="mt-1 text-sm text-red-700 dark:text-red-200">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li>誹謗中傷、虚偽情報の書き込みは厳禁です。</li>
+                                    <li>個人のプライバシーを侵害する内容（個人名の特定など）は禁止します。</li>
+                                    <li>事実に基づいた、客観的な情報提供を心がけてください。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- スレッド一覧 -->
+                <div class="space-y-4 fade-in-up">
+                    <!-- スレッド1 -->
+                    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white">トライアル期間の無給労働について</h4>
+                            <span class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs px-2 py-1 rounded">コメント: 12</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-3">
+                            シドニーの某レストランでトライアルをしたのですが、3時間働いて無給でした。法律上、トライアルでも賃金は発生するはずですよね？皆さんの経験を教えてください。
+                        </p>
+                        <div class="text-xs text-gray-500 dark:text-gray-500 flex items-center gap-4">
+                            <span><i class="fa-regular fa-clock mr-1"></i> 2時間前</span>
+                            <span><i class="fa-regular fa-user mr-1"></i> 匿名シドニー</span>
+                        </div>
+                    </div>
+
+                    <!-- スレッド2 -->
+                    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white">Hospitality Awardのレベル分けが分かりません</h4>
+                            <span class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs px-2 py-1 rounded">コメント: 5</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-3">
+                            キッチンハンドとして働いていますが、レベル2なのかレベル3なのか判断がつきません。野菜のカットや簡単な揚げ物はしていますが、発注などはしていません。
+                        </p>
+                        <div class="text-xs text-gray-500 dark:text-gray-500 flex items-center gap-4">
+                            <span><i class="fa-regular fa-clock mr-1"></i> 1日前</span>
+                            <span><i class="fa-regular fa-user mr-1"></i> メルボルン太郎</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center fade-in-up">
+                    <button class="px-6 py-3 bg-white dark:bg-gray-800 border-2 border-brand-main dark:border-brand-darkMain text-brand-main dark:text-brand-darkMain font-bold rounded-full hover:bg-brand-main hover:text-white dark:hover:bg-brand-darkMain dark:hover:text-white transition-colors">
+                        <i class="fa-solid fa-pen mr-2"></i> 新しくスレッドを立てる
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="column" class="py-16 bg-white dark:bg-gray-900 transition-colors">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                    
+                    <!-- コラムセクション -->
+                    <div class="lg:col-span-2">
+                        <div class="flex items-center justify-between mb-8 fade-in-up">
+                            <h2 class="text-2xl font-bold text-brand-main dark:text-brand-darkMain">管理人のコラム</h2>
+                            <a href="#" class="text-sm text-brand-button dark:text-blue-400 hover:underline">すべて見る</a>
+                        </div>
+                        
+                        <div class="space-y-6 fade-in-up">
+                            <!-- 記事1 -->
+                            <article class="flex flex-col sm:flex-row gap-6 group cursor-pointer">
+                                <div class="w-full sm:w-48 h-32 rounded-xl overflow-hidden bg-gray-200 dark:bg-gray-800 flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80" alt="Finance" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                </div>
+                                <div class="flex flex-col justify-center">
+                                    <span class="text-xs font-semibold text-brand-button dark:text-blue-400 mb-2 uppercase tracking-wide">Update</span>
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-brand-button transition-colors">2023年7月の最低賃金引き上げについて</h3>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">今年もFair Work Commissionから最低賃金（National Minimum Wage）の引き上げが発表されました。雇用主が適切に対応しているか、自身のペイパースリップを確認しましょう。</p>
+                                    <span class="text-xs text-gray-400 mt-2">2023/07/15</span>
+                                </div>
+                            </article>
+                            <hr class="border-gray-200 dark:border-gray-800">
+                            <!-- 記事2 -->
+                            <article class="flex flex-col sm:flex-row gap-6 group cursor-pointer">
+                                <div class="w-full sm:w-48 h-32 rounded-xl overflow-hidden bg-gray-200 dark:bg-gray-800 flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=400&q=80" alt="Work" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                </div>
+                                <div class="flex flex-col justify-center">
+                                    <span class="text-xs font-semibold text-brand-button dark:text-blue-400 mb-2 uppercase tracking-wide">Mindset</span>
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-brand-button transition-colors">「キャッシュジョブ」のリスク。甘い誘惑の裏側</h3>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">タックスを引かれないから手取りが増える？現金手渡しの仕事には、労災が降りない、スーパーが支払われないなど、労働者を守る権利が全て剥奪されるリスクがあります。</p>
+                                    <span class="text-xs text-gray-400 mt-2">2023/06/10</span>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- その他役立つリンク -->
+                    <div>
+                        <h2 class="text-xl font-bold text-brand-main dark:text-brand-darkMain mb-6 fade-in-up">暮らしに役立つリンク集</h2>
+                        <div class="bg-brand-bgSubLight dark:bg-brand-darkSubBg rounded-xl p-6 border border-gray-100 dark:border-gray-800 fade-in-up">
+                            <ul class="space-y-4">
+                                <li>
+                                    <a href="https://www.fairwork.gov.au/" target="_blank" class="flex items-center gap-3 p-2 rounded-lg hover:bg-white dark:hover:bg-gray-800 transition-colors text-gray-700 dark:text-gray-300 hover:text-brand-button dark:hover:text-blue-400 group">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-scale-balanced text-sm"></i>
+                                        </div>
+                                        <span class="font-medium text-sm">Fair Work Ombudsman</span>
+                                        <i class="fa-solid fa-chevron-right ml-auto text-xs text-gray-400"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://www.ato.gov.au/" target="_blank" class="flex items-center gap-3 p-2 rounded-lg hover:bg-white dark:hover:bg-gray-800 transition-colors text-gray-700 dark:text-gray-300 hover:text-brand-button dark:hover:text-blue-400 group">
+                                        <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-building-columns text-sm"></i>
+                                        </div>
+                                        <span class="font-medium text-sm">ATO (オーストラリア国税局)</span>
+                                        <i class="fa-solid fa-chevron-right ml-auto text-xs text-gray-400"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://www.sydney.au.emb-japan.go.jp/itprtop_ja/index.html" target="_blank" class="flex items-center gap-3 p-2 rounded-lg hover:bg-white dark:hover:bg-gray-800 transition-colors text-gray-700 dark:text-gray-300 hover:text-brand-button dark:hover:text-blue-400 group">
+                                        <div class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-flag text-sm"></i>
+                                        </div>
+                                        <span class="font-medium text-sm">在オーストラリア日本国大使館/領事館</span>
+                                        <i class="fa-solid fa-chevron-right ml-auto text-xs text-gray-400"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-300 py-12 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-shield-halved text-brand-darkMain text-xl"></i>
+                        <span class="font-bold text-lg text-white tracking-tight">AU WorkProtect</span>
+                    </div>
+                    <p class="text-sm text-gray-400 leading-relaxed max-w-sm">
+                        豪州で働く日本人のための労働透明性推進プラットフォーム。違法待遇をなくし、適正な労働環境での生活をサポートします。
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">サイトについて</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-brand-darkMain transition-colors">ページ概要</a></li>
+                        <li><a href="#" class="hover:text-brand-darkMain transition-colors">利用規約</a></li>
+                        <li><a href="#" class="hover:text-brand-darkMain transition-colors">プライバシーポリシー</a></li>
+                        <li><a href="#" class="hover:text-brand-darkMain transition-colors">免責事項</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-4">サポート</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-brand-darkMain transition-colors">よくある質問</a></li>
+                        <li><a href="#" class="hover:text-brand-darkMain transition-colors">お問い合わせ</a></li>
+                        <li><a href="#" class="hover:text-brand-darkMain transition-colors">情報提供フォーム</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-gray-500">
+                    &copy; 2023 AU WorkProtect. All rights reserved.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-500 hover:text-white transition-colors"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-white transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Dark Mode Toggle Logic
+            const htmlClasses = document.documentElement.classList;
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeToggleBtnMobile = document.getElementById('theme-toggle-mobile');
+            const themeIcon = document.getElementById('theme-icon');
+            const themeIconMobile = document.getElementById('theme-icon-mobile');
+            
+            // Check local storage or system preference
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlClasses.add('dark');
+                updateIcons(true);
+            } else {
+                htmlClasses.remove('dark');
+                updateIcons(false);
+            }
+
+            function updateIcons(isDark) {
+                const icons = [themeIcon, themeIconMobile];
+                icons.forEach(icon => {
+                    if(!icon) return;
+                    if (isDark) {
+                        icon.classList.remove('fa-moon');
+                        icon.classList.add('fa-sun');
+                        icon.classList.replace('text-gray-600', 'text-yellow-400');
+                    } else {
+                        icon.classList.remove('fa-sun');
+                        icon.classList.add('fa-moon');
+                        icon.classList.replace('text-yellow-400', 'text-gray-600');
+                    }
+                });
+            }
+
+            function toggleTheme() {
+                if (htmlClasses.contains('dark')) {
+                    htmlClasses.remove('dark');
+                    localStorage.theme = 'light';
+                    updateIcons(false);
+                    updateChartTheme(false);
+                } else {
+                    htmlClasses.add('dark');
+                    localStorage.theme = 'dark';
+                    updateIcons(true);
+                    updateChartTheme(true);
+                }
+            }
+
+            themeToggleBtn.addEventListener('click', toggleTheme);
+            themeToggleBtnMobile.addEventListener('click', toggleTheme);
+
+            // 2. Chart.js Radar Chart Initialization
+            const ctx = document.getElementById('transparencyChart').getContext('2d');
+            
+            // データ定義
+            const chartData = {
+                labels: [
+                    '有給支払い(PT)', 
+                    '病気有給', 
+                    '週末/祝日レート', 
+                    'スーパー支払い', 
+                    '経営健全性', 
+                    '現金支払い無し', 
+                    'レビュー信頼度'
+                ],
+                datasets: [{
+                    label: 'コンプライアンス スコア',
+                    data: [80, 75, 90, 100, 85, 95, 80],
+                    fill: true,
+                    backgroundColor: 'rgba(59, 130, 246, 0.2)', // Tailwind blue-500 with opacity
+                    borderColor: 'rgb(37, 99, 235)', // Tailwind blue-600
+                    pointBackgroundColor: 'rgb(37, 99, 235)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(37, 99, 235)',
+                    borderWidth: 2,
+                }]
+            };
+
+            // 色設定のヘルパー関数
+            const getChartColors = (isDark) => ({
+                gridColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                angleLineColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                pointLabelColor: isDark ? '#D1D5DB' : '#4B5563', // gray-300 : gray-600
+                ticksColor: isDark ? '#9CA3AF' : '#6B7280'
+            });
+
+            let currentColors = getChartColors(htmlClasses.contains('dark'));
+
+            const config = {
+                type: 'radar',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: currentColors.angleLineColor },
+                            grid: { color: currentColors.gridColor },
+                            pointLabels: {
+                                color: currentColors.pointLabelColor,
+                                font: { family: "'Inter', 'Noto Sans JP', sans-serif", size: 11 }
+                            },
+                            ticks: {
+                                color: currentColors.ticksColor,
+                                backdropColor: 'transparent',
+                                min: 0,
+                                max: 100,
+                                stepSize: 20,
+                                display: false // メモリの数字は非表示にしてスッキリさせる
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: htmlClasses.contains('dark') ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.9)',
+                            titleColor: htmlClasses.contains('dark') ? '#fff' : '#000',
+                            bodyColor: htmlClasses.contains('dark') ? '#fff' : '#000',
+                            borderColor: 'rgb(37, 99, 235)',
+                            borderWidth: 1
+                        }
+                    }
+                }
+            };
+
+            const myRadarChart = new Chart(ctx, config);
+
+            // チャートのテーマ更新用関数
+            function updateChartTheme(isDark) {
+                const newColors = getChartColors(isDark);
+                myRadarChart.options.scales.r.angleLines.color = newColors.angleLineColor;
+                myRadarChart.options.scales.r.grid.color = newColors.gridColor;
+                myRadarChart.options.scales.r.pointLabels.color = newColors.pointLabelColor;
+                myRadarChart.options.scales.r.ticks.color = newColors.ticksColor;
+                
+                myRadarChart.options.plugins.tooltip.backgroundColor = isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.9)';
+                myRadarChart.options.plugins.tooltip.titleColor = isDark ? '#fff' : '#000';
+                myRadarChart.options.plugins.tooltip.bodyColor = isDark ? '#fff' : '#000';
+                
+                myRadarChart.update();
+            }
+
+            // 3. Scroll Animations (Intersection Observer)
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('appear');
+                        // 一度表示されたら監視を解除する場合
+                        // observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in-up').forEach((elem) => {
+                observer.observe(elem);
+            });
+        });
+    </script>
+</body>
+</html>
